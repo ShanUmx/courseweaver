@@ -42,14 +42,12 @@
 
  // Sync startRun preference: when user disables scripts in Settings, play static preview; default keeps scripts on
  if(typeof window.__mcpPlayEnhanced==='function'){
-  // Wrap window startRun/play behavior: open preview via button respects preference
-  const origStart=window.startRun||null;
   try{
    startRun=function(){
     const p=loadPrefs();
-    if(p.previewScripts){window.__mcpPlayEnhanced(true)}
-    else{window.__mcpPlayEnhanced(false)}
+    window.__mcpPlayEnhanced(!!p.previewScripts);
    };
+   if($('run'))$('run').onclick=()=>startRun();
   }catch(_){}
  }
 
@@ -57,7 +55,7 @@
   if(document.getElementById('__cwSettingsCss'))return;
   const st=document.createElement('style');st.id='__cwSettingsCss';
   st.textContent=[
-   'header #btnSettings{border-color:transparent!important;background:transparent!important;color:#49665f!important;display:inline-flex!important;align-items:center;justify-content:center;gap:5px;font-size:13px!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 10px!important;border-radius:7px!important;flex:none!important;box-shadow:none!important;margin:0!important;font-weight:400!important}',
+   'header #btnSettings{border-color:transparent!important;background:transparent!important;color:#49665f!important;display:inline-flex!important;align-items:center;justify-content:center;gap:5px;font-size:13px;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 10px;border-radius:7px!important;flex:none!important;box-shadow:none!important;margin:0 0 0 auto!important;font-weight:400!important}',
    'header #btnSettings:hover{background:#f3f7f5!important;border-color:transparent!important;color:#173e35!important}',
    'header #btnSettings svg.icon{width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;display:block!important;stroke-width:1.8}',
    'body.home header #btnSettings{display:inline-flex!important}',
@@ -86,7 +84,7 @@
    '.cwSetPill{font-size:11.5px;padding:3px 9px;border-radius:20px;font-weight:600;display:inline-flex;align-items:center;gap:5px}',
    '.cwSetPill.on{background:#e5f7ef;color:#0a7a5c}',
    '.cwSetPill.off{background:#f1f5f3;color:#6c877e}',
-   '.cwSetCodeBox{background:#f6faf8;border:1px solid #dcebe3;border-radius:8px;padding:11px 13px;font:12px/1.5 Consolas,"Courier New",monospace;color:#1d4d3e;white-space:pre-wrap;word-break:break-all;margin-top:8px;height:auto!important;max-height:none!important;overflow:visible!important}',
+   '.cwSetCodeBox{background:#f6faf8;border:1px solid #dcebe3;border-radius:8px;padding:11px 13px;font:12px/1.5 "SF Mono",Menlo,Consolas,"Courier New",monospace;color:#1d4d3e;white-space:pre-wrap;word-break:break-all;margin-top:8px;height:auto!important;max-height:none!important;overflow:visible!important}',
    '.cwSetBtnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}',
    '.cwSetBtn{display:inline-flex;align-items:center;justify-content:center;min-height:33px;padding:0 13px;border-radius:7px;font-size:12.5px;font-weight:550;cursor:pointer;border:1px solid #d5e4dc;background:#fff;color:#245045;box-sizing:border-box}',
    '.cwSetBtn:hover{background:#f2f8f5;border-color:#bcd6ca}',
@@ -109,7 +107,7 @@
    '.cwSwitch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.15)}',
    '.cwSwitch.on{background:#0b8a72}',
    '.cwSwitch.on::after{transform:translateX(18px)}',
-   '.cwPathLine{font-size:11.5px;color:#5f7c72;overflow-wrap:anywhere;word-break:break-all;background:#f5f9f7;border:1px solid #e3efe9;border-radius:6px;padding:7px 9px;margin-top:6px;font-family:Consolas,monospace;box-sizing:border-box;width:100%;max-width:100%;line-height:1.5}',
+   '.cwPathLine{font-size:11.5px;color:#5f7c72;overflow-wrap:anywhere;word-break:break-all;background:#f5f9f7;border:1px solid #e3efe9;border-radius:6px;padding:7px 9px;margin-top:6px;font-family:"SF Mono",Menlo,Consolas,monospace;box-sizing:border-box;width:100%;max-width:100%;line-height:1.5}',
    '@media(max-width:720px){.cwSetWrap{flex-direction:column}.cwSetNav{width:100%;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #e4ede8;padding:8px}.cwSetNavBtn{width:auto;white-space:nowrap;padding:8px 11px}}'
   ].join('\n');
   document.head.appendChild(st);
@@ -184,7 +182,7 @@
   const tPath=document.createElement('div');tPath.className='cwSetCardTitle';tPath.style.marginTop='16px';tPath.textContent='MCP 服务脚本位置';card2.appendChild(tPath);
   const pLine=document.createElement('div');pLine.className='cwPathLine';pLine.textContent='';card2.appendChild(pLine);
   const row2=document.createElement('div');row2.className='cwSetBtnRow';
-  const bReveal=document.createElement('button');bReveal.type='button';bReveal.className='cwSetBtn';bReveal.textContent='打开文件所在文件夹';
+  const bReveal=document.createElement('button');bReveal.type='button';bReveal.className='cwSetBtn';bReveal.textContent=(window.__cwPlatform==='macos')?'在访达中显示':'打开文件所在文件夹';
   bReveal.onclick=async ()=>{const p=pLine.textContent.trim();if(p)await hostReq('revealInExplorerReq',{path:p},5000)};
   row2.appendChild(bReveal);card2.appendChild(row2);
   bodyEl.appendChild(card2);
@@ -288,7 +286,10 @@
  }
 
  function renderSaveSection(bodyEl){
-  sectionHeader(bodyEl,'存储与备份','自主选择软件存放自动备份和缓存的目录。未设置存储目录时，软件不会往 C 盘写入自动备份、缓存或最近记录。');
+  const isMac=window.__cwPlatform==='macos';
+  sectionHeader(bodyEl,'存储与备份',isMac
+   ?'自主选择软件存放自动备份和缓存的目录。默认遵循 Apple 规范存放在 ~/Library/Application Support/CourseWeaver/Data，也可切换到外接磁盘或关闭本地备份。'
+   :'自主选择软件存放自动备份和缓存的目录。未设置存储目录时，软件不会往 C 盘写入自动备份、缓存或最近记录。');
   // Card 0: Data storage directory
   const card0=document.createElement('div');card0.className='cwSetCard';
   const ch=document.createElement('div');ch.className='cwSetCardHead';
@@ -307,11 +308,15 @@
    if(st&&st.enabled&&dir){
     pill.className='cwSetPill on';pill.textContent='已启用本地存储';
     pCur.textContent=dir;
-    hint.textContent='自动备份草稿、图片缓存和最近打开列表保存在此目录内（不会写入 C 盘）。浏览器内核临时运行文件存放在系统临时目录并在退出后自动清理。';
+    hint.textContent=isMac
+     ?'自动备份草稿、图片缓存和最近打开列表保存在此目录内（标准 macOS Application Support 目录或您自定义的文件夹）。'
+     :'自动备份草稿、图片缓存和最近打开列表保存在此目录内（不会写入 C 盘）。浏览器内核临时运行文件存放在系统临时目录并在退出后自动清理。';
    }else{
-    pill.className='cwSetPill off';pill.textContent='未启用本地存储（保护 C 盘）';
+    pill.className='cwSetPill off';pill.textContent=isMac?'未启用本地存储':'未启用本地存储（保护 C 盘）';
     pCur.textContent='暂不写入本地备份/缓存/最近记录';
-    hint.textContent='当前不会保存自动备份或最近记录到硬盘；您手动点击「保存 / Ctrl+S」导出的 HTML 文件仍会正常保存到您选择的位置。';
+    hint.textContent=isMac
+     ?'当前不会保存自动备份或最近记录到硬盘；您手动点击「保存 / ⌘S」导出的 HTML 文件仍会正常保存到您选择的位置。'
+     :'当前不会保存自动备份或最近记录到硬盘；您手动点击「保存 / Ctrl+S」导出的 HTML 文件仍会正常保存到您选择的位置。';
    }
   }
   bPick.onclick=async ()=>{
@@ -331,8 +336,9 @@
   const card1=document.createElement('div');card1.className='cwSetCard';
   const t1=document.createElement('div');t1.className='cwSetCardTitle';t1.textContent='文件保存规则';card1.appendChild(t1);
   const steps=document.createElement('div');steps.className='uiSteps';
-  [['保存 (Ctrl+S)','首次保存请你选位置；之后按 Ctrl+S 直接存回原位置。'],
-   ['另存为 (Ctrl+Shift+S)','把当前内容存成一份新文件，不影响原文件。'],
+  const kMod=isMac?'⌘':'Ctrl+';
+  [['保存 ('+kMod+'S)','首次保存请你选位置；之后按 '+kMod+'S 直接存回原位置。'],
+   ['另存为 ('+(isMac?'⌘⇧S':'Ctrl+Shift+S')+')','把当前内容存成一份新文件，不影响原文件。'],
    ['导出的脚本','默认保留脚本、CSS 动画与互动效果，浏览器单独打开也能运行。']].forEach(([t,d])=>{
    const s=document.createElement('div');s.className='uiStep';
    const st=document.createElement('div');st.style.flex='1';

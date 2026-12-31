@@ -18,6 +18,7 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { spawn } = require('child_process');
 
 // ---------------- Tool definitions ----------------
@@ -305,9 +306,12 @@ async function discoverLiveWindows() {
   const candidates = new Map(); // windowId -> info
   const scanDirs = [];
   try { scanDirs.push(getPortsDir()); } catch (_) {}
-  // Also include ports dir from main release folder if MCP script invoked from elsewhere
+  // Also include ports dir from main release folder or macOS Application Support if MCP script invoked from elsewhere
   try {
     const baseDirs = [__dirname, path.join(__dirname, '..', 'release', 'mcp')];
+    if (process.platform === 'darwin') {
+      baseDirs.push(path.join(os.homedir(), 'Library', 'Application Support', 'CourseWeaver', 'mcp'));
+    }
     for (const b of baseDirs) {
       const pd = path.join(b, 'ports');
       if (!scanDirs.includes(pd)) scanDirs.push(pd);
@@ -427,14 +431,28 @@ async function resolveBridgeTarget(tool, args) {
 const CDP_ENGINES = { liveRender: null, liveEval: null };
 
 function findBrowserExe() {
-  const cands = [
-    process.env.CW_HEADLESS_BROWSER,
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-  ].filter(Boolean);
-  for (const p of cands) { try { if (fs.existsSync(p)) return p; } catch (_) {} }
+  const cands = [process.env.CW_HEADLESS_BROWSER];
+  if (process.platform === 'darwin') {
+    const homeApps = path.join(os.homedir(), 'Applications');
+    cands.push(
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+      '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+      '/Applications/Arc.app/Contents/MacOS/Arc',
+      path.join(homeApps, 'Google Chrome.app/Contents/MacOS/Google Chrome'),
+      path.join(homeApps, 'Microsoft Edge.app/Contents/MacOS/Microsoft Edge'),
+      path.join(homeApps, 'Chromium.app/Contents/MacOS/Chromium')
+    );
+  } else {
+    cands.push(
+      'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+      'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+    );
+  }
+  for (const p of cands.filter(Boolean)) { try { if (fs.existsSync(p)) return p; } catch (_) {} }
   return null;
 }
 
@@ -747,7 +765,7 @@ async function handleLiveScreenshot(args) {
     // Navigate via data:text/html? Better: write temp html file & file:// load (supports larger payloads & external file images!)
     const tmpHtml = path.join(eng.userDataDir, 'shot_' + Date.now() + '.html');
     fs.writeFileSync(tmpHtml, htmlToLoad, 'utf8');
-    await sess.call('Page.navigate', { url: 'file:///' + tmpHtml.replace(/\\/g, '/') });
+    await sess.call('Page.navigate', { url: pathToFileURL(tmpHtml).href });
 
     // Wait for load event + specified animation delay
     await sleep(Math.min(15000, Math.max(50, args.waitMs !== undefined ? Number(args.waitMs) : 700)));
@@ -816,7 +834,7 @@ async function handleLiveEval(args) {
     const htmlToLoad = injectPageIsolationScript(info.html, args.pageIndex ? args.pageIndex - 1 : -1, width, height);
     const tmpHtml = path.join(eng.userDataDir, 'eval_' + Date.now() + '.html');
     fs.writeFileSync(tmpHtml, htmlToLoad, 'utf8');
-    await sess.call('Page.navigate', { url: 'file:///' + tmpHtml.replace(/\\/g, '/') });
+    await sess.call('Page.navigate', { url: pathToFileURL(tmpHtml).href });
     await sleep(Math.min(15000, Math.max(50, args.waitMs !== undefined ? Number(args.waitMs) : 800)));
 
     const r = await sess.call('Runtime.evaluate', {

@@ -5,6 +5,76 @@
  *  2. 提供细粒度编辑 edit_page、样式管理 manage_styles、页面结构 manage_page、原子批量 batch。
  *  3. 提供工作台画布/窗口截图（返回 base64 供 MCP server 转成原生 image 内容块）、实时交互预览内脚本求值。
  */
+// ============== 1. Live preview with scripts & external resources (top-level so #run works immediately at startup) ==============
+function buildMcpPreviewDoc(runScripts,targetPageIdx){
+ const d=model.cloneNode(true);
+ // Remove workbench static-reading & prompt metas, leave <script>, <link>, <style>, <img src> intact
+ d.querySelectorAll('meta[data-workbench-static],meta[http-equiv="refresh" i],style[data-wb-reading]').forEach(e=>e.remove());
+ d.querySelectorAll('meta[http-equiv]').forEach(e=>{if(/content-security-policy/i.test(e.httpEquiv||''))e.remove()});
+ d.querySelectorAll('script#example,script#base,script#seed,script#__wbPageNotes,script#__wbMarkupNotes,script#__wbTargetMarkupTasks,script#seed[type="application/json"]').forEach(e=>{
+  // Keep application/json user configs except our own editor metadata scripts
+  if(e.id==='__wbPageNotes'||e.id==='__wbMarkupNotes'||e.id==='__wbTargetMarkupTasks'||e.id==='example'||e.id==='base'||e.id==='seed')e.remove();
+ });
+ // Inject friendly permissive CSP for local file:// and https: assets + inline scripts + WebGL/WebAudio/Workers
+ const meta=d.createElement('meta');
+ meta.httpEquiv='Content-Security-Policy';
+ meta.content="default-src 'self' data: blob: https: http: file:; script-src 'unsafe-inline' 'unsafe-eval' https: http: data: blob:; style-src 'unsafe-inline' https: http: data:; img-src * data: blob:; font-src * data: https: http:; media-src * data: blob:; worker-src 'self' blob: data:; connect-src https: http: wss: ws:; object-src 'none'; form-action 'none'";
+ if(!d.head)d.appendChild(d.createElement('head'));
+ d.head.prepend(meta);
+
+ if(runScripts){
+  // Inject helper for navigation & error reporting (window.__cwPreviewApi)
+  const s=d.createElement('script');
+  s.setAttribute('data-cw-preview-helper','1');
+  s.textContent='(function(){window.__cwPreviewLogs=window.__cwPreviewLogs||[];window.addEventListener("error",function(ev){try{window.__cwPreviewLogs.push(String((ev.error&&ev.error.message)||ev.message||"error"))}catch(_){}});window.__cwGotoPage=function(idx){try{'+
+    'if(typeof go==="function"){try{go(idx);return "go("+idx+")"}catch(e){}}'+
+    'if(window.go&&typeof window.go==="function"){try{window.go(idx);return "window.go"}catch(e){}}'+
+    'if(typeof next==="function"||typeof prev==="function"){var cur=0;if(typeof current!=="undefined"&&typeof current==="number")cur=current;if(window.current&&typeof window.current==="number")cur=window.current;try{var nxt=idx-(cur||0);for(var i=0;i<Math.abs(nxt);i++){if(nxt>0)next();else prev();}return "next/prev";}catch(e){}}'+
+    '}catch(e){}try{var sels=[".slide","section.slide",".swiper-slide",".page","[data-slide]"];for(var k=0;k<sels.length;k++){var l=document.querySelectorAll(sels[k]);if(l.length>idx&&l.length>1){for(var j=0;j<l.length;j++){var on=j===idx;l[j].classList.toggle("active",on);l[j].classList.toggle("current",on);if(on){l[j].removeAttribute("hidden");l[j].style.display="block";}else{l[j].style.display="none";}}return "dom-sel "+sels[k];}}}catch(e){}return "none"};window.__cwGotoPage('+Math.max(0,targetPageIdx||0)+');})();';
+  d.body.appendChild(s);
+ }
+ return toHTML(d);
+}
+
+// Override play(run) and startRun() so user clicking 预览 gets full scripts + external assets, positioned on current page
+window.__mcpPlayEnhanced=function(run,targetIdxOverride){
+ if(!model)return;
+ try{finishText(true)}catch(_){}
+ const runScripts=run!==false;
+ const curIdx=typeof targetIdxOverride==='number'?targetIdxOverride:Math.max(0,roots.indexOf(here));
+ const frame=element('iframe');
+ frame.title='网页预览';
+ frame.setAttribute('sandbox',runScripts?'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads':'allow-same-origin');
+ frame.setAttribute('allow','fullscreen; autoplay');
+ frame.allowFullscreen=true;
+ frame.referrerPolicy='no-referrer';
+ $('runInfo').textContent=runScripts?('实时预览 · 脚本与动画已启用（第 '+(curIdx+1)+' 页）'):'静态预览 · 已暂停脚本';
+ $('restart').onclick=()=>window.__mcpPlayEnhanced(runScripts,curIdx);
+ const panel=$('player');
+ if(!panel.open)panel.showModal();
+ frame.onload=()=>{
+  try{
+   const cw=frame.contentWindow;
+   if(cw&&!cw.__cwEscBound){
+    cw.__cwEscBound=true;
+    const onEsc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(window.__closePlayerSafe)window.__closePlayerSafe();else if(panel.open)panel.close();}};
+    cw.addEventListener('keydown',onEsc,true);
+    if(cw.document)cw.document.addEventListener('keydown',onEsc,true);
+   }
+   if(panel.open&&frame.isConnected)frame.focus();
+  }catch(_){}
+ };
+ $('theater').replaceChildren(frame);
+ frame.srcdoc=buildMcpPreviewDoc(runScripts,curIdx);
+};
+
+// Rebind lexical play / startRun AND the #run button's onclick (base.html bound the old function value earlier)
+play=function(run){window.__mcpPlayEnhanced(run);};
+startRun=function(){
+ window.__mcpPlayEnhanced(true);
+};
+if($('run'))$('run').onclick=()=>startRun();
+
 window.__mcpProExec=async function(tool,args){
  args=args||{};
 
@@ -89,67 +159,6 @@ window.__mcpProExec=async function(tool,args){
  }
 
  function ensureUniqueUidsSafe(){try{ensureUniquePageUids()}catch(_){}}
-
- // ============== 1. Live preview with scripts & external resources ==============
- function buildMcpPreviewDoc(runScripts,targetPageIdx){
-  const d=model.cloneNode(true);
-  // Remove workbench static-reading & prompt metas, leave <script>, <link>, <style>, <img src> intact
-  d.querySelectorAll('meta[data-workbench-static],meta[http-equiv="refresh" i],style[data-wb-reading]').forEach(e=>e.remove());
-  d.querySelectorAll('meta[http-equiv]').forEach(e=>{if(/content-security-policy/i.test(e.httpEquiv||''))e.remove()});
-  d.querySelectorAll('script#example,script#base,script#seed,script#__wbPageNotes,script#__wbMarkupNotes,script#__wbTargetMarkupTasks,script#seed[type="application/json"]').forEach(e=>{
-   // Keep application/json user configs except our own editor metadata scripts
-   if(e.id==='__wbPageNotes'||e.id==='__wbMarkupNotes'||e.id==='__wbTargetMarkupTasks'||e.id==='example'||e.id==='base'||e.id==='seed')e.remove();
-  });
-  // Keep embedded notes JSON? For clean preview remove workbench metadata scripts so they don't execute/collide
-  // Inject friendly permissive CSP for local file:// and https: assets + inline scripts
-  const meta=d.createElement('meta');
-  meta.httpEquiv='Content-Security-Policy';
-  meta.content="default-src 'self' data: blob: https: http: file:; script-src 'unsafe-inline' 'unsafe-eval' https: http: data: blob:; style-src 'unsafe-inline' https: http: data:; img-src * data: blob:; font-src * data: https: http:; media-src * data: blob:; connect-src https: http: wss: ws:; object-src 'none'; form-action 'none'";
-  if(!d.head)d.appendChild(d.createElement('head'));
-  d.head.prepend(meta);
-
-  // Neutralize base tag blocking relative paths if present? Keep existing <base> unless about:blank
-  if(runScripts){
-   // Inject helper for navigation & error reporting (window.__cwPreviewApi)
-   const s=d.createElement('script');
-   s.setAttribute('data-cw-preview-helper','1');
-   s.textContent='(function(){window.__cwPreviewLogs=window.__cwPreviewLogs||[];window.addEventListener("error",function(ev){try{window.__cwPreviewLogs.push(String((ev.error&&ev.error.message)||ev.message||"error"))}catch(_){}});window.__cwGotoPage=function(idx){try{'+
-     // Try known page-turn APIs first
-     'if(typeof go==="function"){try{go(idx);return "go("+idx+")"}catch(e){}}'+
-     'if(window.go&&typeof window.go==="function"){try{window.go(idx);return "window.go"}catch(e){}}'+
-     'if(typeof next==="function"||typeof prev==="function"){var cur=0;if(typeof current!=="undefined"&&typeof current==="number")cur=current;if(window.current&&typeof window.current==="number")cur=window.current;try{var nxt=idx-(cur||0);for(var i=0;i<Math.abs(nxt);i++){if(nxt>0)next();else prev();}return "next/prev";}catch(e){}}'+
-     '}catch(e){}try{var sels=[".slide","section.slide",".swiper-slide",".page","[data-slide]"];for(var k=0;k<sels.length;k++){var l=document.querySelectorAll(sels[k]);if(l.length>idx&&l.length>1){for(var j=0;j<l.length;j++){var on=j===idx;l[j].classList.toggle("active",on);l[j].classList.toggle("current",on);if(on){l[j].removeAttribute("hidden");l[j].style.display="block";}else{l[j].style.display="none";}}return "dom-sel "+sels[k];}}}catch(e){}return "none"};window.__cwGotoPage('+Math.max(0,targetPageIdx||0)+');})();';
-   // Put helper at END of body so user scripts run first
-   d.body.appendChild(s);
-  }
-  return toHTML(d);
- }
-
- // Override play(run) and startRun() so user clicking 预览 gets full scripts + external assets, positioned on current page
- window.__mcpPlayEnhanced=function(run,targetIdxOverride){
-  if(!model)return;
-  try{finishText(true)}catch(_){}
-  const runScripts=run!==false;
-  const curIdx=typeof targetIdxOverride==='number'?targetIdxOverride:Math.max(0,roots.indexOf(here));
-  const frame=element('iframe');
-  frame.title='网页预览';
-  // allow-same-origin needed for Canvas image manipulation / localStorage / module scripts; sandboxed origin on editor.local is isolated from host OS
-  frame.setAttribute('sandbox',runScripts?'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads':'allow-same-origin');
-  frame.referrerPolicy='no-referrer';
-  $('runInfo').textContent=runScripts?('实时预览 · 脚本与动画已启用（第 '+(curIdx+1)+' 页）'):'静态预览 · 已暂停脚本';
-  $('restart').onclick=()=>window.__mcpPlayEnhanced(runScripts,curIdx);
-  const panel=$('player');
-  if(!panel.open)panel.showModal();
-  $('theater').replaceChildren(frame);
-  frame.srcdoc=buildMcpPreviewDoc(runScripts,curIdx);
- };
-
- // Rebind global play & startRun (function declarations in main IIFE -> lexical reassign works for #run button too)
- play=function(run){window.__mcpPlayEnhanced(run);};
- startRun=function(){
-  // Direct runScripts=true with external resources allowed. Provide a one-click "纯静态预览" link in runBar? Keep preview pure & simple.
-  window.__mcpPlayEnhanced(true);
- };
 
  // ============== Internal tab-transfer tools (run inside IIFE closure; not listed in public MCP schema) ==============
  if(tool==='__cwTransferExport'){

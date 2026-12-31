@@ -323,13 +323,25 @@ async function runDynamicRenderOn(raw,name){
   }
  },80);
 }
-$('runDynamic').addEventListener('click',()=>{
+$('runDynamic').onclick=()=>{
  if(!model)return;
  const currentHtml=toHTML(model),fname=filename;
- ask('运行脚本生成完整内容','将在安全隔离环境中运行本页脚本（不联网），把脚本生成的表格、卡片、图表、SVG 固化成真实可编辑内容并移除脚本。生成后按 Ctrl+Z 可随时撤销。','开始生成并编辑',()=>{
-  runDynamicRenderOn(currentHtml,fname);
+ const hasCanvasApp=!!model.querySelector('canvas')&&!model.querySelector('.slide,.page,[data-slide],[data-page]');
+ const undoKey=window.__cwPlatform==='macos'?'⌘Z':'Ctrl+Z';
+ const desc=hasCanvasApp
+  ?'检测到当前页面包含 Canvas 实时互动/特效。若想观看和体验互动特效，推荐直接点击右上角「预览」（不会删除脚本）。仍要运行脚本并固化当前静态 DOM、移除脚本吗？生成后按 '+undoKey+' 可随时撤销。'
+  :'将在安全隔离环境中运行本页脚本，把脚本生成的表格、卡片、图表、SVG 固化成真实可编辑内容并移除脚本。生成后按 '+undoKey+' 可随时撤销。';
+ ask('运行脚本生成静态可编辑内容',desc,'开始生成并编辑',()=>{
+  if(typeof window.__runDynamicRenderSmart==='function'){
+   window.__runDynamicRenderSmart(currentHtml,fname);
+  }else{
+   runDynamicRenderOn(currentHtml,fname);
+  }
  });
-});
+ if(hasCanvasApp){
+  $('actions').prepend(button('直接实时预览（推荐）',()=>{dialog.close();if(typeof startRun==='function')startRun();}));
+ }
+};
 
 function applyPerfAndRefresh(){
  // On heavy SVG-animation documents, use compact page list (avoids spawning multiple full-SVG SMIL iframe instances)
@@ -342,6 +354,8 @@ function applyPerfAndRefresh(){
 function maybeOfferDynamicPrompt(){
  if(!model)return;
  if(!hasDynamicScripts(model))return;
+ // Interactive WebGL / Canvas apps without explicit slides should NOT auto-prompt to strip scripts
+ if(model.querySelector('canvas')&&!model.querySelector('.slide,.page,[data-slide],[data-page]'))return;
  const staticLen=staticVisibleLength(model);
  const scriptChars=toArray(model.scripts).reduce((a,s)=>a+(s.textContent||'').length,0);
  if(staticLen<900&&scriptChars>3000){

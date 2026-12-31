@@ -345,7 +345,7 @@ function editSource(){
         r"""function freshBlankHtml(){
  return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>未命名文档</title>
-<style>*{box-sizing:border-box}body{margin:0;color:#153e36;background:white;font:18px/1.7 system-ui,"Microsoft YaHei",sans-serif}.page{padding:8vw;min-height:100vh;position:relative;break-after:page}.page:last-child{break-after:auto}h1,h2{font-size:clamp(30px,5vw,68px);line-height:1.28}p{font-size:clamp(16px,2.3vw,30px)}img{max-width:100%}</style></head>
+<style>*{box-sizing:border-box}body{margin:0;color:#153e36;background:white;font:18px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}.page{padding:8vw;min-height:100vh;position:relative;break-after:page}.page:last-child{break-after:auto}h1,h2{font-size:clamp(30px,5vw,68px);line-height:1.28}p{font-size:clamp(16px,2.3vw,30px)}img{max-width:100%}</style></head>
 <body><section class="page"></section></body></html>`
 }
 function goFreshBlank(){
@@ -624,10 +624,15 @@ function resize(){
   base=Math.min(1,availW/W);
   H=Math.max(200,Math.round(availH/base));
  }else{
-  // Auto fit: slide uses natural slide dims; flow page uses available width & viewport height
+  // Auto fit: slide uses natural slide dims; flow page uses available width & natural/viewport height
   const nat=naturalPageBox();
   if(nat.kind==='slide'){W=nat.W;H=nat.H;base=Math.min(availW/W,availH/H,2.0)}
-  else{W=Math.round(Math.max(480,availW));H=availH;base=1}
+  else{
+   W=Math.round(Math.max(480,availW));
+   const measuredH=(typeof window.__cwMeasuredFlowHeight==='number'&&window.__cwMeasuredFlowHeight>availH)?Math.min(6000,Math.round(window.__cwMeasuredFlowHeight)):availH;
+   H=measuredH;
+   base=1;
+  }
  }
  const scale=Math.max(0.05,Math.min(8,base*zoom));
  const cw=Math.max(1,Math.round(W*scale)),ch=Math.max(1,Math.round(H*scale));
@@ -852,5 +857,7 @@ def build_icon():
     print(f"Wrote {ICON_PATH} from icon.svg")
 
 if __name__ == "__main__":
+    import sys
     build_html()
-    build_icon()
+    if "--html-only" not in sys.argv and sys.platform != "darwin":
+        build_icon()

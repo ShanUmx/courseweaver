@@ -358,7 +358,7 @@
   if(!watching){bar.classList.remove('show');return}
   bar.classList.add('show');
   bar.replaceChildren();
-  bar.appendChild(element('span',`🔄 闭环监听中（第 ${roundNum} 轮已发出${roundDispatchedCount?('，'+roundDispatchedCount+' 页任务'):''}） · 监听文件夹：${watchDir.split('\\').pop()||watchDir} · 把 AI 改好的 HTML 存进此文件夹就会自动弹出对比`));
+  bar.appendChild(element('span',`🔄 闭环监听中（第 ${roundNum} 轮已发出${roundDispatchedCount?('，'+roundDispatchedCount+' 页任务'):''}） · 监听文件夹：${watchDir.split(/[\\/]/).filter(Boolean).pop()||watchDir} · 把 AI 改好的 HTML 存进此文件夹就会自动弹出对比`));
   const bImport=element('button','导入 AI 修改稿…');bImport.onclick=importAiResultManual;
   const bPaste=element('button','粘贴 AI 代码');bPaste.onclick=importAiByPaste;
   const bFolder=element('button','打开文件夹');bFolder.onclick=()=>postWatchMsg('showInFolder',{path:lastExportedPath||watchDir});

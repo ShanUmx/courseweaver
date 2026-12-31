@@ -102,12 +102,15 @@
   if(document.getElementById('__cwMwCss'))return;
   const st=document.createElement('style');st.id='__cwMwCss';
   st.textContent=[
-   'header #btnNewWindow{border-color:transparent!important;background:#fff!important;color:#405651!important;display:inline-flex!important;align-items:center;gap:5px;height:36px!important;min-height:36px!important;font-size:13px!important;padding:0 11px!important;border-radius:7px!important;flex:none!important;box-shadow:none!important;margin:0!important}',
+   'header #btnNewWindow{border-color:transparent!important;background:#fff!important;color:#405651!important;display:inline-flex!important;align-items:center;gap:5px;height:36px!important;min-height:36px!important;font-size:13px;padding:0 11px;border-radius:7px!important;flex:none!important;box-shadow:none!important;margin:0!important}',
+   '@media(max-width:1280px){header #btnSettings,header #btnNewWindow{padding:0 8px!important;font-size:12.5px!important;gap:4px!important}}',
+   '@media(max-width:1100px){header #btnSettings,header #btnNewWindow{padding:0 7px!important;font-size:12px!important}}',
+   '@media(max-width:960px){header #btnSettings,header #btnNewWindow{font-size:0!important;padding:0 8px!important;gap:0!important}header #btnNewWindow span{display:none!important}}',
    'header #btnNewWindow:hover{background:#f3f7f5!important;color:#173e35!important}',
    'header #btnNewWindow svg.icon{width:16px!important;height:16px!important;display:block!important;flex:none!important}',
    'body.home header #btnNewWindow{display:inline-flex!important}',
    '#cwWinBadge{display:inline-flex!important;align-items:center;font-size:11px;font-weight:600;color:#4b7d70;background:#eef7f3;border:1px solid #d3ebe1;border-radius:6px;padding:0 7px!important;height:22px!important;line-height:1;white-space:nowrap;width:auto!important;min-width:0!important;max-width:none!important;cursor:default;flex:none!important;user-select:none;box-sizing:border-box}',
-   '#cwWinMenu{position:fixed;z-index:1000002;width:324px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #d6e5de;border-radius:11px;box-shadow:0 12px 34px rgba(12,45,38,.18);padding:6px;display:none;font-family:"Microsoft YaHei",system-ui,sans-serif;box-sizing:border-box;overflow:hidden;text-align:left}',
+   '#cwWinMenu{position:fixed;z-index:1000002;width:324px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #d6e5de;border-radius:11px;box-shadow:0 12px 34px rgba(12,45,38,.18);padding:6px;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;box-sizing:border-box;overflow:hidden;text-align:left}',
    '#cwWinMenu.open{display:block!important}',
    '#cwWinMenu .mwSec{font-size:11px;color:#7c968d;padding:6px 12px 3px;font-weight:600}',
    '#cwWinMenu .mwSep{height:1px;background:#edf3f0;margin:5px 6px}',
@@ -157,7 +160,8 @@
   if(!$('btnNewWindow')){
    const btn=document.createElement('button');
    btn.id='btnNewWindow';btn.type='button';
-   btn.title='标签页与窗口：新建标签页 (Ctrl+T)、打开 HTML 到新标签页、拆出独立窗口';
+   const isMac=window.__cwPlatform==='macos';
+   btn.title='标签页与窗口：新建标签页 ('+(isMac?'⌘T':'Ctrl+T')+')、打开 HTML 到新标签页、拆出独立窗口';
    btn.setAttribute('aria-label','标签页');
    btn.innerHTML='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h5l2-4M10 9v10"/></svg><span>标签页</span>';
    const helpBtn=$('help');
@@ -171,13 +175,13 @@
      m=document.createElement('div');m.id='cwWinMenu';m.setAttribute('role','menu');
      m.innerHTML=[
       '<div class="mwSec">标签页（像浏览器一样，在一个窗口里并排切换）</div>',
-      '<button type="button" id="cwMwTabBtn"><div class="mIco">＋</div><div><b>新建空白标签页（Ctrl+T）</b><small>就在当前窗口新开一个标签，互不影响</small></div></button>',
+      '<button type="button" id="cwMwTabBtn"><div class="mIco">＋</div><div><b>新建空白标签页（'+(isMac?'⌘T':'Ctrl+T')+'）</b><small>就在当前窗口新开一个标签，互不影响</small></div></button>',
       '<button type="button" id="cwMwHtmlTabBtn"><div class="mIco">⇥</div><div><b>打开 HTML 到新标签页…</b><small>同一窗口里同时改两份文件</small></div></button>',
       '<div class="mwSep"></div>',
       '<div class="mwSec">独立窗口（并排放在桌面上对照看）</div>',
-      '<button type="button" id="cwMwRenameTabBtn"><div class="mIco">✎</div><div><b>重命名当前标签</b><small>双击顶部标签也可以直接改名（不改文件名）</small></div></button>',
+      '<button type="button" id="cwMwRenameTabBtn"><div class="mIco">✎</div><div><b>重命名当前标签</b><small>只改标签显示名称（不改磁盘文件名）</small></div></button>',
       '<button type="button" id="cwMwDetachBtn"><div class="mIco">↗</div><div><b>当前标签拆出为独立窗口</b><small>把当前页签原封不动拿出来单独成窗</small></div></button>',
-      '<button type="button" id="cwMwWinBtn"><div class="mIco">▢</div><div><b>新建空白独立窗口</b><small>另开一个全新的桌面窗口（编号递增，不重号）</small></div></button>',
+      '<button type="button" id="cwMwWinBtn"><div class="mIco">▢</div><div><b>新建空白独立窗口（'+(isMac?'⌘N':'Ctrl+N')+'）</b><small>另开一个全新的桌面窗口（编号递增，不重号）</small></div></button>',
       '<button type="button" id="cwMwWinHtmlBtn"><div class="mIco">↥</div><div><b>打开 HTML 到独立窗口…</b><small>在单独的新窗口里打开另一份课件</small></div></button>',
       '<div class="mwSep"></div>',
       '<button type="button" id="cwMwMergeBtn"><div class="mIco">⇤</div><div><b>合并其他窗口的标签到本窗口…</b><small>把散开的独立窗口收拢成标签页</small></div></button>'
@@ -242,9 +246,10 @@
     if(id&&id.tabId)await hostReq('closeTabReq',{tabId:id.tabId},10000);
    })();
   }else if(code==='Tab'){
-   e.preventDefault();e.stopPropagation();__cwLastKeyTs=now;
-   // Cycle tabs via relative switch: C# handles cycleTabs message
-   hostReq('switchTabReq',{relative:e.shiftKey?-1:1},3000);
+   if(e.ctrlKey&&!e.metaKey){
+    e.preventDefault();e.stopPropagation();__cwLastKeyTs=now;
+    hostReq('switchTabReq',{relative:e.shiftKey?-1:1},3000);
+   }
   }else if(code.indexOf('Digit')===0&&code.length===6){
    const n=parseInt(code.slice(5),10);
    if(n>=1&&n<=9){

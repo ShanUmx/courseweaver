@@ -492,7 +492,7 @@ body.zen .right{display:none}
   <button id="run" data-i="play">预览</button>
   <button id="props" title="展开或收起对象编辑" aria-label="对象编辑" data-i="panel"></button>
  </div>
- <div id="space"><div id="surface"><iframe id="screen" title="编辑画面" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div></div>
+ <div id="space"><div id="surface"><iframe id="screen" title="编辑画面" sandbox="allow-same-origin allow-scripts" referrerpolicy="no-referrer"></iframe></div></div>
  <div id="scope"></div>
  <footer>
   <div class="group"><button id="back" data-i="left" aria-label="上一页" title="上一页"></button><span id="position" class="trunc"></span><button id="next" data-i="right" aria-label="下一页" title="下一页"></button></div>
@@ -868,7 +868,7 @@ function fitScene(n){
  sc.style.setProperty('--fit',factor);sc.style.top=(64+(755-sc.offsetHeight*factor)*.42)+'px'
 }
 const neutralCSS='html{scroll-behavior:auto!important} *,*::before,*::after{transition:none!important;animation:none!important} .slide.active .rv,.slide.active .fragment,.present .fragment{visibility:visible!important;opacity:1!important}';
-const editCSS=neutralCSS+'body{user-select:none!important;-webkit-user-select:none!important} [data-studio-el]{cursor:default!important} [data-studio-point]{outline:2px dashed #28b997!important;outline-offset:3px} [data-studio-pick]{outline:3px solid #f2a637!important;outline-offset:4px;cursor:move!important} [data-studio-writing]{outline:3px solid #13937a!important;outline-offset:4px;cursor:text!important;user-select:text!important;-webkit-user-select:text!important;white-space:pre-wrap!important;caret-color:auto!important}';
+const editCSS=neutralCSS+'body{user-select:none!important;-webkit-user-select:none!important} [data-studio-el]{cursor:default!important} [data-studio-el]:not(body):not(html):not(#__wbMarkupLayer),[data-studio-el]:not(body):not(html) :not(#__wbMarkupLayer):not(#__wbMarkupLayer *){pointer-events:auto!important} [data-studio-point]{outline:2px dashed #28b997!important;outline-offset:3px} [data-studio-pick]{outline:3px solid #f2a637!important;outline-offset:4px;cursor:move!important} [data-studio-writing]{outline:3px solid #13937a!important;outline-offset:4px;cursor:text!important;user-select:text!important;-webkit-user-select:text!important;white-space:pre-wrap!important;caret-color:auto!important}';
 function copyAttrs(to,from){
  for(const a of toArray(to.attributes))to.removeAttribute(a.name);
  for(const a of toArray(from.attributes))try{to.setAttribute(a.name,a.value)}catch{}
@@ -1099,7 +1099,7 @@ function drawList(reveal=false){
  }
  if(!wanted.length)list.append(element('p','没有匹配的页面。','sub'));
  list.scrollTop=scroll;
- $('sortHint').textContent=marked.size?'已选 '+marked.size+' 页 · 按住选中页拖动':roots.length===1?here===model.body?'右键管理 · 可在下方设置分页':'右键管理 · 可插入新页':q?'仅调整匹配页的位置':'拖动排序 · 右键管理 · Ctrl 多选';
+ $('sortHint').textContent=marked.size?'已选 '+marked.size+' 页 · 按住选中页拖动':roots.length===1?here===model.body?'右键管理 · 可在下方设置分页':'右键管理 · 可插入新页':q?'仅调整匹配页的位置':'拖动排序 · 右键管理 · '+(window.__cwPlatform==='macos'?'⌘ 多选':'Ctrl 多选');
  $('count').textContent=q?wanted.length+' 项':roots.length+' 页';
  if(reveal)list.querySelector('.now')?.scrollIntoView({block:'nearest'});
  update();syncVisible()
@@ -1309,7 +1309,8 @@ function inspect(el){
  if(el!==here)fields.append(button('移除对象',()=>deleteObject(el),'noteToggle danger'))
 }
 function addNode(node){
- if(deck||here.matches('.slide,.page,.slide-page,.ppt-page')){
+ const isWholeStage=here===model.body&&!!model.querySelector('canvas');
+ if(deck||isWholeStage||here.matches('.slide,.page,.slide-page,.ppt-page')){
   if(deck)node.classList.add('custom-layer');
   Object.assign(node.style,{position:'absolute',left:'10%',top:'35%',zIndex:30,margin:'0',maxWidth:'80%',pointerEvents:'auto'});
   if(node.localName==='p')Object.assign(node.style,{fontSize:deck?'42px':'28px',fontWeight:'500'})
@@ -1659,6 +1660,7 @@ function bindCanvas(){
  w.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();magnify(zoom+(e.deltaY>0?-.1:.1))}},{passive:false});
  w.addEventListener('dblclick',e=>{
   if(writing)return;
+  if(window.__arbiterApi&&window.__arbiterApi.getTool()!=='cursor')return;
   const el=hit(e);if(!el)return;
   e.preventDefault();e.stopImmediatePropagation();inspect(el);
   if(el.localName==='img')pickImage(el);else beginText(el,e)
@@ -1667,6 +1669,7 @@ function bindCanvas(){
  w.addEventListener('dragstart',e=>e.preventDefault(),true);
  w.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
+  if(window.__arbiterApi&&window.__arbiterApi.getTool()!=='cursor')return;
   if(writing?.editor.contains(e.target))return;finishText(true);
   const el=hit(e);e.preventDefault();if(!el||(el===model.body||el===here)&&!txtNode(el).length){inspect(null);return}
   if(el!==selected)inspect(el);
@@ -1887,7 +1890,7 @@ new ResizeObserver(resize).observe($('space'));
 preview.onload=()=>{mirror=preview.contentDocument;cacheDoc=null;bindCanvas();render()};
 const initial=JSON.parse($('example').textContent);
 if(initial?.html)loadHtml(initial.html,initial.name,initial.sample,false,{...initial,project:true});
-preview.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'"></head><body></body></html>`;
+preview.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'"></head><body></body></html>`;
 
 })();
 </script>

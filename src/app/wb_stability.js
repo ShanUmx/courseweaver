@@ -133,6 +133,8 @@
   repeatedSiblings.forEach(ent=>{
    const n=ent.els.length;
    if(n<2||n>500)return;
+   // Never mis-split HUD / overlay / utility elements (e.g. .layer over a fullscreen <canvas>) into fake slides
+   if(/\b(layer|overlay|hud|toast|badge|tooltip|backdrop|mask|particle|fx|modal|popup|alert|banner|chip|tag|pill|btn|button|icon|spacer|divider)\b/i.test(ent.cls))return;
    const nameHint=/(slide|page|screen|section|chapter|panel|frame|sheet|card|scene|unit|lesson|stage)/i.test(ent.cls);
    // Geometry check: fixed px width/height in style OR position:absolute with child size, or slides separated by position
    const geomCount=ent.els.filter(el=>{
@@ -437,16 +439,20 @@
    let box=(typeof cwNaturalBoxOf==='function')?cwNaturalBoxOf(here):null;
    let W=box?box.W:0, H=box?box.H:0;
    if(!(W>0&&H>0)){
-    // Flow page (body-as-page): keep available space width; measure content height once inside refW
+    // Flow page (body-as-page): respect #size preset (wide/desktop/phone/auto) and keep sensible viewport height for fixed/absolute fullscreen pages
     const space=document.getElementById('space');
-    const availW=space?Math.max(480,space.clientWidth-32):900;
-    W=Math.round(availW);
+    const layout=(document.getElementById('size')&&document.getElementById('size').value)||'auto';
+    const availW=space?Math.max(480,space.clientWidth-16):900;
+    const availH=space?Math.max(480,space.clientHeight-16):640;
+    W=layout==='wide'?1600:layout==='desktop'?1366:layout==='phone'?390:Math.round(availW);
+    const minH=layout==='wide'?900:layout==='desktop'?768:layout==='phone'?700:Math.round(availH);
     __cwNormalizePageFrame(doc,canvas,W,0);
     canvas.style.setProperty('height','auto','important');
     try{
-     const ch=canvas.scrollHeight||canvas.getBoundingClientRect().height||900;
-     H=Math.max(300,Math.min(6000,Math.round(ch)));
-    }catch(_){H=900}
+     const ch=Math.max(canvas.scrollHeight||0,Math.round(canvas.getBoundingClientRect().height||0));
+     H=layout==='wide'?900:Math.max(minH,Math.min(6000,Math.round(ch)));
+    }catch(_){H=minH}
+    window.__cwMeasuredFlowHeight=H;
     try{doc.body.style.setProperty('height',H+'px','important');doc.documentElement.style.setProperty('height',H+'px','important')}catch(_){}
     canvas.style.setProperty('height',H+'px','important');
    }else{
@@ -682,6 +688,8 @@
    if(autoRenderAttemptedFor===key)return;
    const hasJs=typeof hasDynamicScripts==='function'&&hasDynamicScripts(model);
    if(!hasJs)return;
+   // Interactive WebGL / Canvas apps rely on live scripts to render their <canvas>; never auto-strip their scripts
+   if(model.querySelector('canvas')&&!model.querySelector('.slide,.page,[data-slide],[data-page]'))return;
    const staticLen=typeof staticVisibleLength==='function'?staticVisibleLength(model):200;
    const pageCount=roots?roots.length:1;
    const scriptLen=Array.from(model.scripts||[]).reduce((a,s)=>a+((s.type&&/json/i.test(s.type))?0:(s.textContent||'').length),0);
@@ -705,8 +713,8 @@
       testDoc.querySelectorAll('base').forEach(b=>b.remove());
       const cleanHtml='<!doctype html>\n'+testDoc.documentElement.outerHTML;
       const found=smartDetect(testDoc,'auto');
-      const visibleText=(testDoc.body.textContent||'').trim();
-      if(visibleText.length<4&&found.list.length<=1)return;
+      const afterLen=typeof staticVisibleLength==='function'?staticVisibleLength(testDoc):(testDoc.body.textContent||'').trim().length;
+      if(found.list.length<=pageCount&&afterLen<staticLen+80)return;
       const prevHtml=toHTML(model,true,false);
       const beforeSnap=snapshotDoc();
       loadHtmlInternal(cleanHtml,filename,false,{
@@ -714,38 +722,31 @@
        keepHistory:false, keepKnownPath:true, initialDirty:false, _allowDynamicPrompt:false
       });
       try{beforeSnap.html=prevHtml;beforeSnap.knownPath=knownSavePath;pushBigSnapshot(beforeSnap,'渲染动态页面内容')}catch(_){}
-      note('已自动渲染脚本生成的内容并识别出 '+roots.length+' 页（按 Ctrl+Z 可退回原始代码）');
+      const undoKey=window.__cwPlatform==='macos'?'⌘Z':'Ctrl+Z';
+      note('已自动渲染脚本生成的内容并识别出 '+roots.length+' 页（按 '+undoKey+' 可退回原始代码）');
      }catch(e){console.warn('autoRenderDynamic failed',e)}
     }).catch(()=>{});
    }
   }catch(_){}
  }
 
- setTimeout(()=>{
-  try{
-   const btn=document.getElementById('runDynamic');
-   if(btn&&!btn.dataset.stabBound){
-    btn.dataset.stabBound='1';
-    btn.onclick=e=>{
-     e.preventDefault();e.stopImmediatePropagation();
-     if(typeof model==='undefined'||!model)return;
-     note('正在运行脚本生成完整页面内容…');
-     const rawSrc=toHTML(model,true,false), fname=filename;
-     const beforeSnap=snapshotDoc();
-     runDynamicScriptsSafe(rawSrc,1200).then(result=>{
-      if(!result||!result.html){note('动态渲染未完成，页面保持不变');return}
-      const td=new DOMParser().parseFromString(result.html,'text/html');
-      td.querySelectorAll('base').forEach(b=>b.remove());
-      const cleanHtml='<!doctype html>\n'+td.documentElement.outerHTML;
-      const found=smartDetect(td,'auto');
-      loadHtmlInternal(cleanHtml,fname,false,{selector:found.selector||'auto',size:document.getElementById('size')?document.getElementById('size').value:'auto',keepHistory:false,keepKnownPath:true,_allowDynamicPrompt:false});
-      try{pushBigSnapshot(beforeSnap,'运行动态页脚本')}catch(_){}
-      note('已生成 '+roots.length+' 页可编辑内容（按 Ctrl+Z 可撤销）');
-     });
-    };
-   }
-  }catch(_){}
- },800);
+ // Expose smart dynamic renderer for the single #runDynamic handler in wb_core.js (eliminates duplicate click listeners)
+ window.__runDynamicRenderSmart=function(rawSrc,fname){
+  if(typeof model==='undefined'||!model)return;
+  note('正在运行脚本生成完整页面内容…');
+  const beforeSnap=snapshotDoc();
+  runDynamicScriptsSafe(rawSrc||toHTML(model,true,false),1200).then(result=>{
+   if(!result||!result.html){note('动态渲染未完成，页面保持不变');return}
+   const td=new DOMParser().parseFromString(result.html,'text/html');
+   td.querySelectorAll('base').forEach(b=>b.remove());
+   const cleanHtml='<!doctype html>\n'+td.documentElement.outerHTML;
+   const found=smartDetect(td,'auto');
+   loadHtmlInternal(cleanHtml,fname||filename,false,{selector:found.selector||'auto',size:document.getElementById('size')?document.getElementById('size').value:'auto',keepHistory:false,keepKnownPath:true,_allowDynamicPrompt:false});
+   try{pushBigSnapshot(beforeSnap,'运行动态页脚本')}catch(_){}
+   const undoKey=window.__cwPlatform==='macos'?'⌘Z':'Ctrl+Z';
+   note('已生成 '+roots.length+' 页可编辑内容（按 '+undoKey+' 可撤销）');
+  });
+ };
 
  // Hook __annoOnLoad? Better: poll check after load finishes (1.2s after model changes)
  let lastModelForDyn=null;

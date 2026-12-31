@@ -87,9 +87,15 @@
 
  function hereRectInMirror(){
   if(!model||!mirror||!here)return null;
-  // Find replica node of here inside preview document
+  // Find replica node of here inside preview document (supports whole-document body mode)
   let repNode=null;
   try{repNode=replica.get(here)}catch(_){}
+  if((!repNode||!repNode.isConnected)&&typeof previewPeers!=='undefined'&&previewPeers){
+   try{repNode=previewPeers.get(here)}catch(_){}
+  }
+  if((!repNode||!repNode.isConnected)&&here===model.body&&preview&&preview.contentDocument){
+   repNode=preview.contentDocument.body;
+  }
   if(!repNode||!repNode.isConnected)return null;
   const r=repNode.getBoundingClientRect();
   return {left:r.left,top:r.top,width:r.width||1,height:r.height||1};
@@ -1036,21 +1042,21 @@
    'body.leftHidden main > .left,body.nav:not(.zen) main > .left{display:none!important}',
    'body.rightHidden main > .right,body.zen main > .right{display:none!important}',
 
-   /* Main bar: relative container, left group absolute-left (scrolls invisibly only if needed), right group absolute-right (never leaves center) */
-   '.center>.bar{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 8px!important;margin:0!important;overflow:hidden!important;box-sizing:border-box!important;background:#fff}',
-   '.center>.bar .barLeftTools{position:absolute!important;left:8px!important;top:7px!important;height:30px!important;display:flex!important;align-items:center!important;gap:4px!important;flex-wrap:nowrap!important;max-width:calc(100% - 178px)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}',
+   /* Main bar: clean flexbox container (zero overlap between left tools and right tools at any width) */
+   '.center>.bar{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;position:relative!important;width:100%!important;max-width:100%!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 8px!important;margin:0!important;gap:6px!important;overflow:hidden!important;box-sizing:border-box!important;background:#fff}',
+   '.center>.bar .barLeftTools{position:static!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;height:30px!important;display:flex!important;align-items:center!important;gap:3px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}',
    '.center>.bar .barLeftTools::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}',
-   '.center>.bar .barRightTools{position:absolute!important;right:8px!important;top:7px!important;height:30px!important;width:auto!important;display:flex!important;align-items:center!important;gap:4px!important;flex:none!important;margin:0!important;padding:0 0 0 8px!important;border-left:1px solid #dfe9e4!important;background:#fff!important;z-index:5!important}',
-   '.center>.bar button{float:none!important;height:30px!important;min-height:30px!important;max-height:30px!important;font-size:12px!important;padding:0 8px!important;margin:0!important;line-height:1!important;white-space:nowrap!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}',
+   '.center>.bar .barRightTools{position:static!important;height:30px!important;width:auto!important;display:flex!important;align-items:center!important;gap:4px!important;flex:none!important;margin:0!important;padding:0 0 0 6px!important;border-left:1px solid #dfe9e4!important;background:#fff!important;z-index:5!important}',
+   '.center>.bar button{float:none!important;height:30px!important;min-height:30px!important;max-height:30px!important;font-size:12px!important;padding:0 7px!important;margin:0!important;line-height:1!important;white-space:nowrap!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}',
    '.center>.bar button svg.icon{width:15px!important;height:15px!important;flex:none!important}',
    '.center>.bar i{display:block!important;width:1px!important;height:18px!important;margin:0 2px!important;flex:none!important}',
-   '.center>.bar #menu{width:30px!important;padding:0!important}',
-   '.center>.bar #exportForAiBtn{font-size:12px!important;padding:0 10px!important}',
+   '.center>.bar #menu{width:28px!important;padding:0!important}',
+   '.center>.bar #exportForAiBtn{font-size:12px!important;padding:0 8px!important}',
    /* Disable ALL pseudo-element text on buttons (prevents double 右栏 / 导出AI labels) */
    '.center>.bar button::before,.center>.bar button::after{content:none!important;display:none!important}',
 
-   /* Second-row markup bar: clean single row, NO scrollbar ever, compact tools fit in one row */
-   '#markupBar{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 10px!important;margin:0!important;gap:5px!important;overflow:hidden!important;box-sizing:border-box!important;background:#fbfaf5!important;border-bottom:1px solid #eee5d6!important;position:relative!important}',
+   /* Second-row markup bar: clean single row, scrolls horizontally only if very narrow */
+   '#markupBar{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 8px!important;margin:0!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;box-sizing:border-box!important;background:#fbfaf5!important;border-bottom:1px solid #eee5d6!important;position:relative!important}',
    '#markupBar .mkToolBtn{height:26px!important;min-height:26px!important;max-height:26px!important;font-size:11.5px!important;padding:0 9px!important;flex:none!important}',
    '#markupBar .mkSep{flex:none!important;height:18px!important;margin:0 4px!important}',
    '#markupBar #mkHideOverlayBtn{margin-left:auto!important;height:26px!important;min-height:26px!important;font-size:11px!important;padding:0 9px!important;flex:none!important}',
@@ -1178,28 +1184,33 @@
  // Inject final authoritative stylesheet LAST in document order so cascade order always favors it
  (function injectLastWinningStyles(){
   const put=()=>{
-   const st=document.createElement('style');st.id='__ultimateToolbarCss';
+   let st=document.getElementById('__ultimateToolbarCss');
+   if(!st){st=document.createElement('style');st.id='__ultimateToolbarCss';}
    st.textContent=`
-    .center>.bar{display:block!important;position:relative!important;overflow:hidden!important;height:44px!important;min-height:44px!important;padding:0!important}
-    .center>.bar .barLeftTools{position:absolute!important;left:8px!important;top:7px!important;right:auto!important;width:auto!important;max-width:calc(100% - 170px)!important;margin:0!important;display:flex!important;flex-wrap:nowrap!important;height:30px!important;align-items:center!important;gap:4px!important;overflow:hidden!important;float:none!important}
-    .center>.bar .barRightTools{position:absolute!important;right:8px!important;left:auto!important;top:7px!important;margin:0!important;width:auto!important;min-width:120px!important;height:30px!important;padding:0 0 0 8px!important;display:flex!important;flex-direction:row!important;gap:4px!important;border-left:1px solid #dfe9e4!important;background:#fff!important;z-index:20!important;box-shadow:-6px 0 8px rgba(255,255,255,.9)!important}
-    .center>.bar .barRightTools button{font-size:12px!important;padding:0 9px!important;height:30px!important;min-height:30px!important}
-    #exportForAiBtn{min-width:0!important;width:auto!important;height:30px!important;max-height:30px!important;padding:0 9px!important;font-size:12px!important;flex:none!important}
-    #markupBar{overflow:hidden!important;height:36px!important;max-height:36px!important;padding:0 8px!important;gap:4px!important}
+    .center>.bar{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;position:relative!important;overflow:hidden!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 8px!important;gap:6px!important}
+    .center>.bar .barLeftTools{position:static!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;margin:0!important;display:flex!important;flex-wrap:nowrap!important;height:30px!important;align-items:center!important;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;float:none!important;scrollbar-width:none!important}
+    .center>.bar .barRightTools{position:static!important;flex:none!important;margin:0!important;width:auto!important;min-width:0!important;height:30px!important;padding:0 0 0 6px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;border-left:1px solid #dfe9e4!important;background:#fff!important;z-index:2!important;box-shadow:none!important}
+    .center>.bar .barRightTools button{font-size:12px!important;padding:0 8px!important;height:30px!important;min-height:30px!important}
+    .center>.bar .barLeftTools button{font-size:12px!important;padding:0 6px!important;height:30px!important;min-height:30px!important;gap:4px!important}
+    .center>.bar .barLeftTools #menu,.center>.bar .barLeftTools #undo,.center>.bar .barLeftTools #redo{width:28px!important;padding:0!important}
+    .center>.bar .barLeftTools #btnLocatePage{padding:0 7px!important}
+    #exportForAiBtn{min-width:0!important;width:auto!important;height:30px!important;max-height:30px!important;padding:0 8px!important;font-size:12px!important;flex:none!important}
+    #markupBar{overflow-x:auto!important;overflow-y:hidden!important;height:36px!important;max-height:36px!important;padding:0 8px!important;gap:4px!important;scrollbar-width:none!important}
     #markupBar .mkToolBtn{font-size:11.5px!important;padding:0 8px!important}
-    #markupBar #mkHideOverlayBtn{margin-left:auto!important;font-size:11px!important;padding:0 7px!important}
+    #markupBar #mkHideOverlayBtn{margin-left:auto!important;font-size:11px!important;padding:0 7px!important;flex:none!important}
     @media(max-width:1280px){
+     .center>.bar .barLeftTools{gap:2px!important}
+     .center>.bar .barLeftTools button{font-size:11.5px!important;padding:0 5px!important;gap:3px!important}
      #markupBar .mkToolBtn{font-size:11px!important;padding:0 6px!important}
      #markupBar #mkHideOverlayBtn{font-size:10.5px!important;padding:0 6px!important}
     }
     @media(max-width:1060px){
      #markupBar .mkToolBtn{font-size:10.5px!important;padding:0 5px!important}
-     #markupBar #mkHideOverlayBtn{display:none!important}
     }
-    /* Remove any stray scrollbars on toolbars */
-    .bar,.mkSep,#pages::-webkit-scrollbar:horizontal{display:none}
-    .bar,#markupBar{scrollbar-width:none!important}
-    #markupBar #mkHideOverlayBtn{margin-left:0!important}
+    /* Hide scrollbar chrome cleanly without hiding toolbars */
+    .bar::-webkit-scrollbar,.barLeftTools::-webkit-scrollbar,#markupBar::-webkit-scrollbar,#pages::-webkit-scrollbar:horizontal{display:none!important;width:0!important;height:0!important}
+    .mkSep{display:none!important}
+    .bar,.barLeftTools,#markupBar{scrollbar-width:none!important}
    `;
    document.documentElement.appendChild(st); // Appending to <html> root (after body) gives highest DOM order
   };

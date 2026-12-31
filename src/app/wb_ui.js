@@ -17,18 +17,21 @@
   '#fields textarea{overflow-y:auto;resize:vertical}',
   '#btnAnimToggle{margin-left:4px;font-size:12px;color:#096859;font-weight:600;flex:none}',
   '#btnAnimToggle.paused{background:#fff5e4;border-color:#f0d29b;color:#9c5b16}',
-  'header{flex-wrap:nowrap!important;overflow:hidden;position:relative!important;z-index:60!important;background:#fff!important}',
+  'header{flex-wrap:nowrap!important;overflow:hidden;position:relative!important;z-index:60!important;background:#fff!important;padding:0 14px!important;gap:8px!important}',
+  'header #filename{flex:0 1 180px!important;min-width:0!important;max-width:18vw!important;padding-left:12px!important;margin-left:2px!important}',
+  'header #homeBtn{flex:none!important}',
   'main{isolation:isolate}',
   'main>.center{overflow:hidden!important}',
   '#space{overflow:auto!important;overscroll-behavior:contain;position:relative;isolation:isolate}',
   '#surface{overflow:hidden!important;isolation:isolate}',
   '@media(min-width:941px){main>.right{position:relative!important;z-index:30!important;background:#fff!important}}',
   '#pageMenu{max-height:min(68dvh,540px)!important;overflow-y:auto!important}',
-  'header>button:not(#homeBtn){height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 12px!important;font-size:13px!important;font-weight:500!important;gap:6px!important;border-radius:7px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;flex:none!important;line-height:1!important;box-sizing:border-box!important}',
+  'header>button:not(#homeBtn){height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 11px!important;font-size:13px!important;font-weight:500!important;gap:5px!important;border-radius:7px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;flex:none!important;line-height:1!important;box-sizing:border-box!important}',
   'header>button:not(#homeBtn) svg.icon{width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;max-height:16px!important;flex:none!important;margin:0!important;display:block!important}',
   '#homeBtn strong{font-size:16px!important;white-space:nowrap}',
-  '@media(max-width:1260px){header>button:not(#homeBtn){padding:0 9px!important;font-size:12.5px!important;gap:5px!important}header{gap:6px!important}#status{display:none!important}}',
-  '@media(max-width:1080px){header>button#help{font-size:0!important;padding:0 9px!important}header>button#help svg{width:16px;height:16px}#filename{display:none!important}header>button:not(#homeBtn){padding:0 8px!important;font-size:12px!important}}',
+  '@media(max-width:1280px){header{padding:0 10px!important;gap:5px!important}header #filename{max-width:12vw!important}header>button:not(#homeBtn),header #btnSettings,header #btnNewWindow{padding:0 8px!important;font-size:12.5px!important;gap:4px!important}#status{display:none!important}}',
+  '@media(max-width:1100px){header #filename{display:none!important}header>button#help{font-size:0!important;padding:0 8px!important}header>button#help svg{width:16px;height:16px}header>button:not(#homeBtn),header #btnSettings,header #btnNewWindow{padding:0 7px!important;font-size:12px!important}#saveMoreGroup #project{padding:0 8px!important;font-size:12px!important}}',
+  '@media(max-width:960px){header #btnSettings,header #btnNewWindow{font-size:0!important;padding:0 8px!important;gap:0!important}header #btnNewWindow span{display:none!important}#homeBtn strong{font-size:14.5px!important}}',
   '#saveShell svg.icon,#project svg.icon{stroke-width:1.9}',
   '#saveMoreGroup{display:inline-flex!important;align-items:stretch!important;gap:0!important;margin:0!important;padding:0!important;height:36px!important;flex:none!important;position:relative}#saveMoreGroup #project{border-radius:7px 0 0 7px!important;border-right:0!important}',
   '#btnSaveMoreMenu{width:30px!important;padding:0!important;font-size:14px!important;border-radius:0 7px 7px 0!important;border:1px solid var(--br)!important;background:#fff!important;color:#405651!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}',
@@ -42,7 +45,7 @@
   '#saveMoreDropdown .smDesc{font-size:11.5px;color:#5f7c73;margin-top:3px;line-height:1.5;white-space:normal!important;word-break:break-word;overflow-wrap:anywhere;display:block}',
   '.bar>button,.bar>.toolset button{font-size:12px!important;white-space:nowrap}',
   '#btnAnimToggle{height:32px!important;padding:0 10px!important;font-size:12px!important}',
-  'header #btnSettings{border-color:transparent!important;border-width:0!important;background:#fff!important;color:#49665f!important;padding:0 10px!important;font-size:13px!important;font-weight:500!important;gap:5px!important;box-shadow:none!important;margin:0!important;margin-left:auto!important}',
+  'header #btnSettings{border-color:transparent!important;border-width:0!important;background:#fff!important;color:#49665f!important;padding:0 10px;font-size:13px;font-weight:500!important;gap:5px;box-shadow:none!important;margin:0 0 0 auto!important}',
   'header #btnSettings:hover{background:#f3f7f5!important;border-color:transparent!important;color:#173e35!important}',
   'header #btnSettings+#help{margin-left:0!important}',
   '#exportForAiBtn{height:30px!important;min-height:30px!important;max-height:30px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;white-space:nowrap!important;line-height:1!important;padding:0 10px!important;font-size:12px!important;box-sizing:border-box!important}',
@@ -54,9 +57,10 @@
  // ---- 2. Fixed short scope text ----
  function setScopeShort(){
   const sc=$('scope');if(!sc||!model)return;
-  if(writing){sc.textContent='正在就地改字 · 按 Esc 退出并返回列表 · Ctrl+Enter 完成';return}
+  const isMac=window.__cwPlatform==='macos';
+  if(writing){sc.textContent='正在就地改字 · 按 Esc 退出并返回列表 · '+(isMac?'⌘+Enter':'Ctrl+Enter')+' 完成';return}
   if(selected){sc.textContent='已选中对象 · 点右上「退出并返回」或按 Esc 返回列表';return}
-  sc.textContent='单击选中 · 双击改字 · Ctrl+Z 撤销 · Ctrl+S 保存';
+  sc.textContent='单击选中 · 双击改字 · '+(isMac?'⌘Z 撤销 · ⌘S 保存':'Ctrl+Z 撤销 · Ctrl+S 保存');
  }
  window.__setScopeShort=setScopeShort;
 

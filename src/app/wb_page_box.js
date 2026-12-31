@@ -174,14 +174,15 @@ function __cwNormalizePageFrame(doc, pageEl, targetW, targetH){
 
  let st=doc.getElementById('__cwStageNormCss');
  if(!st){st=doc.createElement('style');st.id='__cwStageNormCss';(doc.head||doc.documentElement).appendChild(st)}
+ const isWholeBody=pageEl===doc.body;
  st.textContent=[
   'html,body{margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;position:relative!important;scrollbar-width:none!important}',
   'html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}',
   '.reveal,.rv,.fragment{opacity:1!important;visibility:visible!important;transform:none!important}',
-  'body > header:not(.cw-overlay):not(.wb-overlay),body > footer,body > nav,body > a.skip,body > .deck-controls,body > .topbar,body > .toolbar,body > .ctrl{display:none!important}',
+  isWholeBody?'':'body > header:not(.cw-overlay):not(.wb-overlay),body > footer,body > nav,body > a.skip,body > .deck-controls,body > .topbar,body > .toolbar,body > .ctrl{display:none!important}',
   '#__wbMarkupLayer,.cw-overlay,.wb-overlay{display:block!important}',
   'aside.notes,.speaker-notes{display:none!important}'
- ].join('\n');
+ ].filter(Boolean).join('\n');
 
  let p=pageEl.parentElement,hop=0;
  while(p&&hop++<15){
@@ -356,8 +357,8 @@ function __cwFinishSandboxMeasure(doc,pageEl,sourceNode,origParentDisplay,origPa
  const oh=pageEl.offsetHeight||0;
 
  if(mh&&parseFloat(mh[1])>=100)H=Math.round(parseFloat(mh[1]));
- else if(oh>=120)H=Math.round(oh);
- else H=Math.round(Math.max(240,Math.max(pageEl.scrollHeight||0,900)));
+ else if(oh>=240)H=Math.round(oh);
+ else H=Math.round(Math.max(540,Math.max(pageEl.scrollHeight||0,oh||0)));
 
  H=Math.min(H,Math.round(W*3));
  return {W,H};

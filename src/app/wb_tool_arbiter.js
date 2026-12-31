@@ -191,7 +191,14 @@
  function placeNewTextAt(mx,my){
   if(!model||!here)return;
   if(typeof finishText==='function')finishText(true);
-  let repHere=null;try{repHere=replica.get(here)}catch(_){}
+  let repHere=null;
+  try{repHere=replica.get(here)}catch(_){}
+  if((!repHere||!repHere.isConnected)&&typeof previewPeers!=='undefined'&&previewPeers){
+   try{repHere=previewPeers.get(here)}catch(_){}
+  }
+  if((!repHere||!repHere.isConnected)&&here===model.body&&preview&&preview.contentDocument){
+   repHere=preview.contentDocument.body;
+  }
   if(!repHere)return;
   const hr=repHere.getBoundingClientRect();
   const relX=Math.max(0,Math.min(0.92,(mx-hr.left)/(hr.width||1)));
@@ -200,12 +207,20 @@
   const PH='输入文字';
   const p=model.createElement('p');
   p.textContent=PH;p.style.cssText='position:relative;line-height:1.55;white-space:pre-wrap';
-  // Inherit font family & color from brushSample if present, else page sample text:
+  // Inherit font family & color from brushSample if present, else page sample text or computed style:
   let fam='',col='';
   if(brushSample){fam=brushSample['font-family']||'';col=brushSample['color']||''}
   else{
    const cand=here.querySelector('p,li,span')||here.querySelector('h2,h3');
    if(cand){const st=cand.getAttribute('style')||'';fam=(st.match(/font-family\s*:\s*([^;]+)/i)||[])[1]||'';col=(st.match(/color\s*:\s*([^;]+)/i)||[])[1]||''}
+   if(!col&&preview&&preview.contentWindow){
+    try{
+     const repCand=(cand&&replica.get(cand))||repHere;
+     const cs=preview.contentWindow.getComputedStyle(repCand);
+     if(cs&&cs.color)col=cs.color;
+     if(!fam&&cs&&cs.fontFamily)fam=cs.fontFamily;
+    }catch(_){}
+   }
   }
   if(fam)p.style.setProperty('font-family',fam,'important');
   if(col)p.style.setProperty('color',col,'important');
@@ -510,6 +525,7 @@
  function enforceSingleActiveInvariant(){
   injectMasterStyles();
   wireButtonsCleanly();
+  bindArbiterCanvas();
   const idToTool={mkPsModeToggle:['cursor','hand'],mkBtnAddText:['addText'],mkFormatBrush:['brushPick','brushOnce','brushMulti'],mkToolPin:['pin'],mkToolRect:['rect'],mkToolEllipse:['ellipse'],mkToolLasso:['lasso']};
   Object.keys(idToTool).forEach(id=>{
    const b=$(id);if(!b)return;
@@ -531,8 +547,8 @@
  }
 
  injectMasterStyles();
- // Start with default cursor mode selected cleanly:
- setTimeout(()=>{wireButtonsCleanly();selectTool('cursor',{silent:true});},30);
+ // Start with default cursor mode selected cleanly and bind canvas immediately if already loaded:
+ setTimeout(()=>{bindArbiterCanvas();wireButtonsCleanly();selectTool('cursor',{silent:true});},30);
  setInterval(enforceSingleActiveInvariant,160);
 
  preview.addEventListener('load',()=>{setTimeout(()=>{bindArbiterCanvas();wireButtonsCleanly()},40)});

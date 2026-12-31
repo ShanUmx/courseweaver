@@ -54,6 +54,10 @@ Thumbs.db
 .vs/
 .vscode/
 .idea/
+*.dmg
+*.dmg.sha256
+**/xcuserdata/
+**/*.xcworkspace/xcuserdata/
 
 # Large temporary test fixtures generated at runtime
 **/tests/fixtures/*_temp.html

@@ -38,7 +38,7 @@
   }
   updateBatchBar();updatePanVisual();syncToolbarButtons();applyCanvasCursor();renderSelectionOverlays();
   if(mode==='hand')note('小手模式：按住左键拖动页面移动位置 · 点箭头图标或按 V 切回鼠标');
-  else if(mode==='cursor')note('鼠标模式：单击批注选中（Ctrl 多选 / 拉虚线框多选），按 Delete 或点按钮删除');
+  else if(mode==='cursor')note('鼠标模式：单击批注选中（'+(window.__cwPlatform==='macos'?'⌘':'Ctrl')+' 多选 / 拉虚线框多选），按 Delete 或点按钮删除');
   else if(typeof window.__setScopeShort==='function')window.__setScopeShort();
  }
 
@@ -169,7 +169,10 @@
   return window.__markupApi.getNotes().filter(m=>m.pageUid===uid);
  }
  function markClientRect(m){
-  let rep=null;try{rep=replica.get(here)}catch(_){}
+  let rep=null;
+  try{rep=replica.get(here)}catch(_){}
+  if((!rep||!rep.isConnected)&&typeof previewPeers!=='undefined'&&previewPeers){try{rep=previewPeers.get(here)}catch(_){}}
+  if((!rep||!rep.isConnected)&&here===model.body&&preview&&preview.contentDocument)rep=preview.contentDocument.body;
   if(!rep||!rep.isConnected)return null;
   const hr=rep.getBoundingClientRect(),r=m.rel||{x:0,y:0,w:0,h:0};
   const x=hr.left+r.x*hr.width,y=hr.top+r.y*hr.height,w=(r.w||0)*hr.width,h=(r.h||0)*hr.height;
@@ -401,7 +404,10 @@
    const t=e.target;
    if(!t||t===doc.body||t===doc.documentElement||t.id==='__wbMarkupLayer')return true;
    // Find page root replica element
-   let repHere=null;try{repHere=replica.get(here)}catch(_){}
+   let repHere=null;
+   try{repHere=replica.get(here)}catch(_){}
+   if((!repHere||!repHere.isConnected)&&typeof previewPeers!=='undefined'&&previewPeers){try{repHere=previewPeers.get(here)}catch(_){}}
+   if((!repHere||!repHere.isConnected)&&here===model.body&&preview&&preview.contentDocument)repHere=preview.contentDocument.body;
    // Original canvas editable element index (data-studio-el)
    const stEl=t.closest?t.closest('[data-studio-el]'):null;
    if(!stEl)return true; // Clicked wrapper/gap with no studio element -> blank for marquee purposes

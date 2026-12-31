@@ -273,9 +273,10 @@
    const b=document.createElement('button');b.type='button';b.id='tabAllNotes';b.textContent='全部批注';
    b.onclick=()=>switchToOverview();
    tabs.appendChild(b);
-   // Keep tabs compact so all 3 fit cleanly in narrow right sidebar
+   // Keep all 3 tabs on ONE clean row in the right sidebar
+   tabs.style.display='flex';
    tabs.style.flexWrap='nowrap';
-   [...tabs.children].forEach(btn=>{btn.style.flex='1 1 0';btn.style.minWidth='0';btn.style.padding='6px 4px';btn.style.fontSize='12px';btn.style.whiteSpace='nowrap'});
+   [...tabs.children].forEach(btn=>{btn.style.flex='1 1 0';btn.style.width='auto';btn.style.minWidth='0';btn.style.padding='0 4px';btn.style.fontSize='12px';btn.style.whiteSpace='nowrap'});
   }
   if(!$('wbAllNotesPanel')){
    const rightEl=document.querySelector('.right');
@@ -467,7 +468,7 @@
     }catch(_){}
    }else{
     try{
-     const m=it.markObj, rep=previewPeers.get(here);
+     const m=it.markObj, rep=(previewPeers&&previewPeers.get(here))||(preview&&preview.contentDocument&&preview.contentDocument.body);
      if(rep&&m.rel){
       const hr=rep.getBoundingClientRect(), scr=$('screen').getBoundingClientRect(), d=preview.contentDocument;
       const sx=scr.width/Math.max(1,d.documentElement.clientWidth), sy=scr.height/Math.max(1,d.documentElement.clientHeight);
@@ -523,7 +524,8 @@
 
   const dir=destDir||(knownSavePath?dirnameOf(knownSavePath):'');
   if(!dir)return {count:0,dir:''};
-  const shotDir=dir+'\\'+baseName+'_shots';
+  const sep=dir.includes('\\')?'\\':'/';
+  const shotDir=dir.replace(/[\\/]+$/,'')+sep+baseName+'_shots';
   const readmeLines=['『'+baseName+'』AI 圈选批注配图说明','====================================',''];
 
   const savedHere=here,savedSize=document.getElementById('size')?document.getElementById('size').value:'auto',savedZoom=zoom,savedScroll={x:document.getElementById('space').scrollLeft,y:document.getElementById('space').scrollTop};
@@ -588,7 +590,7 @@
      pageNotesLines.push('['+seqNo+'] '+(kindLabelMap[m.kind]||'圈选')+'：'+(label||'(未填写文字说明，请按红框位置理解意图)'));
     });
 
-    const outPath=shotDir+'\\page_'+String(pageIndex+1).padStart(2,'0')+'.png';
+    const outPath=shotDir+sep+'page_'+String(pageIndex+1).padStart(2,'0')+'.png';
     const res=await hostReq('captureEvidenceShotReq',{outPath,boxes,cropX,cropY,cropW,cropH},20000);
     if(res&&res.ok){
      shotCount++;
@@ -612,7 +614,7 @@
    readmeLines.splice(3,0,'使用提示：把本文件夹里的 PNG 图片和刚导出的 HTML 批注版一起发给 AI（ChatGPT / Claude 等），然后说「开始」。AI 看到红框编号就能精准知道你指的是哪块区域。','说明：每张截图红框上的数字编号与下方 [编号] 一一对应。');
    const rTxt=readmeLines.join('\n');
    const b64=btoa(unescape(encodeURIComponent(rTxt)));
-   await hostReq('writeBinaryFileReq',{path:shotDir+'\\README.txt',b64},15000);
+   await hostReq('writeBinaryFileReq',{path:shotDir+sep+'README.txt',b64},15000);
    return {count:shotCount,dir:shotDir};
   }
   return {count:0,dir:''};

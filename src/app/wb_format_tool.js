@@ -95,7 +95,10 @@
  function createTextAtMirrorPoint(mx,my){
   if(!model||!here)return;
   if(typeof finishText==='function')finishText(true);
-  let repHere=null;try{repHere=replica.get(here)}catch(_){}
+  let repHere=null;
+  try{repHere=replica.get(here)}catch(_){}
+  if((!repHere||!repHere.isConnected)&&typeof previewPeers!=='undefined'&&previewPeers){try{repHere=previewPeers.get(here)}catch(_){}}
+  if((!repHere||!repHere.isConnected)&&here===model.body&&preview&&preview.contentDocument)repHere=preview.contentDocument.body;
   if(!repHere)return;
   const hr=repHere.getBoundingClientRect();
   const relX=Math.max(0,Math.min(0.92,(mx-hr.left)/(hr.width||1)));
@@ -275,7 +278,7 @@
    if(node&&node!==here){
     try{
      const rep=replica.get(node);
-     const hereRep=replica.get(here);
+     const hereRep=replica.get(here)||(typeof previewPeers!=='undefined'&&previewPeers&&previewPeers.get(here))||(preview&&preview.contentDocument&&preview.contentDocument.body);
      if(rep&&hereRep){
       const nr=rep.getBoundingClientRect(),hr=hereRep.getBoundingClientRect();
       // If node covers almost entire page (>88% area of page), treat as clicking blank HTML page (zoom whole page)

@@ -1,0 +1,393 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		DB63B327CA7C5329261268DF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA117E19B6EF9EF500D342A6 /* AppDelegate.swift */; };
+		A0B28FA85375266E78D05411 /* MainMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ECE75AF574666A36F731F53 /* MainMenuBuilder.swift */; };
+		6E2381659B2DF0FB9C463646 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBAF01F463EE21AB18C1B402 /* main.swift */; };
+		DBCD2F9F22F5860A14815BD8 /* CourseWeaverWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8E10815F6B4CC449ABAF6A /* CourseWeaverWebView.swift */; };
+		9721C41CE254604DE4DEACAF /* WindowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7243213073382D84FC88526 /* WindowCoordinator.swift */; };
+		987D996D0A843D0837F832D6 /* WorkbenchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6146124553A281A3B43B39D3 /* WorkbenchWindowController.swift */; };
+		3D3B30899F2A5E1E0064B36C /* AssetResolverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AE9078F8D3B164566585A7A /* AssetResolverService.swift */; };
+		4A4C5DDA584AF880A8EAF76E /* FileWatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE023B78A1CD7BE14AD8E298 /* FileWatcherService.swift */; };
+		8FAF58D264D59749E7F2C3D8 /* LocalHTTPBridgeServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED936AF4239718D79BC1238 /* LocalHTTPBridgeServer.swift */; };
+		B2600902BB1ADFA509499C12 /* MCPClientInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D0F54B61C2971E29C8FE84B /* MCPClientInstaller.swift */; };
+		391DB6772BEA4D84E65601B1 /* ScreenshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3B29A517B7BB39BE7F04855 /* ScreenshotService.swift */; };
+		9E3CC29BE1EED68AC2931505 /* WebBridgeRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2A51F3DFE1846B02EE963D /* WebBridgeRouter.swift */; };
+		C6538B771B2273C512264F86 /* AutosaveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6B15D2D95C3CC913DB0C14 /* AutosaveStore.swift */; };
+		E7100A1E461D9D3FB424F5C7 /* DataDirectoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A433F99E7BC02AE9A05E179 /* DataDirectoryStore.swift */; };
+		21C538400622B22B554F4EE0 /* RecentFilesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5EC9B52243414A3F51E80E /* RecentFilesStore.swift */; };
+		57338ECFAABAC458E88A77B2 /* WindowNumberAllocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C47E2D927D92990192FF43 /* WindowNumberAllocator.swift */; };
+		D41A011EEE3BEAAB65351AD1 /* HTMLDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD28AA15690EDFBCCD25C3B /* HTMLDecoder.swift */; };
+		A1ECEEDD2E60308DD79F7EB8 /* JSONHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124A485C1DF42908CB19673F /* JSONHelpers.swift */; };
+		BA28B7D52CF3763B09E1452B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C6B9CFDBB8B6F75D536D362B /* Assets.xcassets */; };
+		CDAAC59FC5897E6947B82DCC /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5149C56D77C1B1072620F1A2 /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		BA117E19B6EF9EF500D342A6 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		6ECE75AF574666A36F731F53 /* MainMenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuBuilder.swift; sourceTree = "<group>"; };
+		CBAF01F463EE21AB18C1B402 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		5D8E10815F6B4CC449ABAF6A /* CourseWeaverWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseWeaverWebView.swift; sourceTree = "<group>"; };
+		B7243213073382D84FC88526 /* WindowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCoordinator.swift; sourceTree = "<group>"; };
+		6146124553A281A3B43B39D3 /* WorkbenchWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkbenchWindowController.swift; sourceTree = "<group>"; };
+		6AE9078F8D3B164566585A7A /* AssetResolverService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetResolverService.swift; sourceTree = "<group>"; };
+		BE023B78A1CD7BE14AD8E298 /* FileWatcherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherService.swift; sourceTree = "<group>"; };
+		AED936AF4239718D79BC1238 /* LocalHTTPBridgeServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalHTTPBridgeServer.swift; sourceTree = "<group>"; };
+		8D0F54B61C2971E29C8FE84B /* MCPClientInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPClientInstaller.swift; sourceTree = "<group>"; };
+		C3B29A517B7BB39BE7F04855 /* ScreenshotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotService.swift; sourceTree = "<group>"; };
+		5C2A51F3DFE1846B02EE963D /* WebBridgeRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebBridgeRouter.swift; sourceTree = "<group>"; };
+		CA6B15D2D95C3CC913DB0C14 /* AutosaveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutosaveStore.swift; sourceTree = "<group>"; };
+		7A433F99E7BC02AE9A05E179 /* DataDirectoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataDirectoryStore.swift; sourceTree = "<group>"; };
+		5F5EC9B52243414A3F51E80E /* RecentFilesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentFilesStore.swift; sourceTree = "<group>"; };
+		D9C47E2D927D92990192FF43 /* WindowNumberAllocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowNumberAllocator.swift; sourceTree = "<group>"; };
+		3DD28AA15690EDFBCCD25C3B /* HTMLDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLDecoder.swift; sourceTree = "<group>"; };
+		124A485C1DF42908CB19673F /* JSONHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONHelpers.swift; sourceTree = "<group>"; };
+		39F7B6722CF5F7670B0970E6 /* CourseWeaver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CourseWeaver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		92E3B959511C7822AA3483D8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E34795BE2CA1178909D299E8 /* CourseWeaver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CourseWeaver.entitlements; sourceTree = "<group>"; };
+		C6B9CFDBB8B6F75D536D362B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5149C56D77C1B1072620F1A2 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B23C3562658244ABC40AA24F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A3E1865781198ABA6D809FC9 = {
+			isa = PBXGroup;
+			children = (
+				10BD5885BC1A08CDB9F3BE07 /* CourseWeaver */,
+				25CF74B48779DF8BCCCDBAA7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		25CF74B48779DF8BCCCDBAA7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				39F7B6722CF5F7670B0970E6 /* CourseWeaver.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		10BD5885BC1A08CDB9F3BE07 /* CourseWeaver */ = {
+			isa = PBXGroup;
+			children = (
+				21AC45FEF30EB2C473AB9639 /* App */,
+				47269FEC71CA91257BC1BD5E /* Windowing */,
+				92A00E1538004DB624630133 /* Bridge */,
+				0F132E2121061CA73323DAFC /* Storage */,
+				A58CA4073CD7014772B51A9A /* Utilities */,
+				8DDB50D1116424D6BF4AAF50 /* Resources */,
+				C6B9CFDBB8B6F75D536D362B /* Assets.xcassets */,
+				92E3B959511C7822AA3483D8 /* Info.plist */,
+				E34795BE2CA1178909D299E8 /* CourseWeaver.entitlements */,
+			);
+			path = CourseWeaver;
+			sourceTree = "<group>";
+		};
+		8DDB50D1116424D6BF4AAF50 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5149C56D77C1B1072620F1A2 /* AppIcon.icns */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		21AC45FEF30EB2C473AB9639 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BA117E19B6EF9EF500D342A6 /* AppDelegate.swift */,
+				6ECE75AF574666A36F731F53 /* MainMenuBuilder.swift */,
+				CBAF01F463EE21AB18C1B402 /* main.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		47269FEC71CA91257BC1BD5E /* Windowing */ = {
+			isa = PBXGroup;
+			children = (
+				5D8E10815F6B4CC449ABAF6A /* CourseWeaverWebView.swift */,
+				B7243213073382D84FC88526 /* WindowCoordinator.swift */,
+				6146124553A281A3B43B39D3 /* WorkbenchWindowController.swift */,
+			);
+			path = Windowing;
+			sourceTree = "<group>";
+		};
+		92A00E1538004DB624630133 /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				6AE9078F8D3B164566585A7A /* AssetResolverService.swift */,
+				BE023B78A1CD7BE14AD8E298 /* FileWatcherService.swift */,
+				AED936AF4239718D79BC1238 /* LocalHTTPBridgeServer.swift */,
+				8D0F54B61C2971E29C8FE84B /* MCPClientInstaller.swift */,
+				C3B29A517B7BB39BE7F04855 /* ScreenshotService.swift */,
+				5C2A51F3DFE1846B02EE963D /* WebBridgeRouter.swift */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		0F132E2121061CA73323DAFC /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				CA6B15D2D95C3CC913DB0C14 /* AutosaveStore.swift */,
+				7A433F99E7BC02AE9A05E179 /* DataDirectoryStore.swift */,
+				5F5EC9B52243414A3F51E80E /* RecentFilesStore.swift */,
+				D9C47E2D927D92990192FF43 /* WindowNumberAllocator.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		A58CA4073CD7014772B51A9A /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				3DD28AA15690EDFBCCD25C3B /* HTMLDecoder.swift */,
+				124A485C1DF42908CB19673F /* JSONHelpers.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E2A7CF6D84BB657D0EEA8C7A /* CourseWeaver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 20247DA377AEAC91BD37045A /* Build configuration list for PBXNativeTarget "CourseWeaver" */;
+			buildPhases = (
+				F328A73329E132BE4640B031 /* Sources */,
+				B23C3562658244ABC40AA24F /* Frameworks */,
+				A0D8331EA32F497D7BF6DAF6 /* Resources */,
+				3AFB50849DEB1A8002CC421C /* Copy Web & MCP Bundle Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CourseWeaver;
+			productName = CourseWeaver;
+			productReference = 39F7B6722CF5F7670B0970E6 /* CourseWeaver.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7AE87120EB7A02995EA79E04 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E2A7CF6D84BB657D0EEA8C7A = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = CEBA04DB6D8548030549C919 /* Build configuration list for PBXProject "CourseWeaver" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh-Hans;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				zh-Hans,
+				Base,
+			);
+			mainGroup = A3E1865781198ABA6D809FC9;
+			productRefGroup = 25CF74B48779DF8BCCCDBAA7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E2A7CF6D84BB657D0EEA8C7A /* CourseWeaver */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A0D8331EA32F497D7BF6DAF6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA28B7D52CF3763B09E1452B /* Assets.xcassets in Resources */,
+				CDAAC59FC5897E6947B82DCC /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3AFB50849DEB1A8002CC421C /* Copy Web & MCP Bundle Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Web & MCP Bundle Resources";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -euo pipefail\nREPO_ROOT=\"${SRCROOT}/..\"\nif [ ! -f \"${REPO_ROOT}/build/app.html\" ]; then\n  /usr/bin/python3 \"${REPO_ROOT}/shell/prepare_assets.py\" --html-only\nfi\nRES_DIR=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nmkdir -p \"${RES_DIR}/web\" \"${RES_DIR}/mcp\"\ncp -f \"${REPO_ROOT}/build/app.html\" \"${RES_DIR}/web/app.html\"\ncp -f \"${REPO_ROOT}/mcp/courseware_workbench_mcp.js\" \"${RES_DIR}/mcp/courseware_workbench_mcp.js\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F328A73329E132BE4640B031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DB63B327CA7C5329261268DF /* AppDelegate.swift in Sources */,
+				A0B28FA85375266E78D05411 /* MainMenuBuilder.swift in Sources */,
+				6E2381659B2DF0FB9C463646 /* main.swift in Sources */,
+				DBCD2F9F22F5860A14815BD8 /* CourseWeaverWebView.swift in Sources */,
+				9721C41CE254604DE4DEACAF /* WindowCoordinator.swift in Sources */,
+				987D996D0A843D0837F832D6 /* WorkbenchWindowController.swift in Sources */,
+				3D3B30899F2A5E1E0064B36C /* AssetResolverService.swift in Sources */,
+				4A4C5DDA584AF880A8EAF76E /* FileWatcherService.swift in Sources */,
+				8FAF58D264D59749E7F2C3D8 /* LocalHTTPBridgeServer.swift in Sources */,
+				B2600902BB1ADFA509499C12 /* MCPClientInstaller.swift in Sources */,
+				391DB6772BEA4D84E65601B1 /* ScreenshotService.swift in Sources */,
+				9E3CC29BE1EED68AC2931505 /* WebBridgeRouter.swift in Sources */,
+				C6538B771B2273C512264F86 /* AutosaveStore.swift in Sources */,
+				E7100A1E461D9D3FB424F5C7 /* DataDirectoryStore.swift in Sources */,
+				21C538400622B22B554F4EE0 /* RecentFilesStore.swift in Sources */,
+				57338ECFAABAC458E88A77B2 /* WindowNumberAllocator.swift in Sources */,
+				D41A011EEE3BEAAB65351AD1 /* HTMLDecoder.swift in Sources */,
+				A1ECEEDD2E60308DD79F7EB8 /* JSONHelpers.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		42C293E3492B5F3002F30A34 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3E53AFC1D1153EDA68C22E28 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = "arm64 x86_64";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4A1A758C540850093FE31E4C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CourseWeaver/CourseWeaver.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 186;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CourseWeaver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.8.6;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.shanumx.courseweaver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+			};
+			name = Debug;
+		};
+		36E24149DAFC2BA920369430 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CourseWeaver/CourseWeaver.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 186;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CourseWeaver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.8.6;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.shanumx.courseweaver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CEBA04DB6D8548030549C919 /* Build configuration list for PBXProject "CourseWeaver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42C293E3492B5F3002F30A34 /* Debug */,
+				3E53AFC1D1153EDA68C22E28 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		20247DA377AEAC91BD37045A /* Build configuration list for PBXNativeTarget "CourseWeaver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A1A758C540850093FE31E4C /* Debug */,
+				36E24149DAFC2BA920369430 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7AE87120EB7A02995EA79E04 /* Project object */;
+}
